@@ -21,7 +21,6 @@ import (
 	"unsafe"
 
 	"cloud.google.com/go/storage"
-	"cloud.google.com/go/storage/experimental"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -38,7 +37,7 @@ func makeClient(endpoint string, connectionPoolSize int, insecureCredentials boo
 	opts := []option.ClientOption{
 		// Client metrics are super verbose on startup, so turn them off.
 		storage.WithDisabledClientMetrics(),
-		experimental.WithGRPCBidiReads(),
+		storage.WithGRPCBidiReads(),
 	}
 	if endpoint != "" {
 		opts = append(opts, option.WithEndpoint(endpoint))
