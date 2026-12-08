@@ -7,6 +7,22 @@
 # Shared helper for starting and stopping storage-testbench.
 # Source this script and call `run_with_testbench`.
 
+# Tear down storage-testbench and dump its log on non-zero exit.
+cleanup() {
+  local exit_code=$?
+  set +e
+  if [[ -n "${TESTBENCH_PID:-}" ]]; then
+    echo "Tearing down storage-testbench (PID ${TESTBENCH_PID})...."
+    kill "${TESTBENCH_PID}" 2>/dev/null || true
+    wait "${TESTBENCH_PID}" 2>/dev/null || true
+  fi
+  if [[ ${exit_code} -ne 0 && -f "${TESTBENCH_LOG:-}" ]]; then
+    echo "--- testbench.log ---"
+    cat "${TESTBENCH_LOG}"
+    echo "---------------------"
+  fi
+}
+
 # Function to run storage-testbench and execute a callback.
 # Usage: run_with_testbench <testbench_server_bin> <callback_fn>
 #
@@ -36,6 +52,7 @@ run_with_testbench() {
 
   echo "Starting storage-testbench on HTTP port ${http_port} and gRPC port ${grpc_port} (Target: ${target})..."
 
+  TESTBENCH_LOG="${TEST_TMPDIR}/testbench.log"
   # Run in background. We bind to localhost to be safe.
   "${testbench_server_bin}" \
     --bind="localhost:${http_port}" \
@@ -43,25 +60,15 @@ run_with_testbench() {
     --threads=1 \
     --reload \
     --access-logfile=- \
-    "testbench:run()" > "${TEST_TMPDIR}/testbench.log" 2>&1 &
+    "testbench:run()" > "${TESTBENCH_LOG}" 2>&1 &
   TESTBENCH_PID=$!
 
   # Ensure cleanup on exit
-  cleanup() {
-    if [[ -n "${TESTBENCH_PID:-}" ]]; then
-      echo "Tearing down storage-testbench (PID ${TESTBENCH_PID})...."
-      kill "${TESTBENCH_PID}" 2>/dev/null || true
-      wait "${TESTBENCH_PID}" 2>/dev/null || true
-    fi
-    if [[ -f "${TEST_TMPDIR}/testbench.log" ]]; then
-      echo "--- testbench.log ---"
-      cat "${TEST_TMPDIR}/testbench.log"
-      echo "---------------------"
-    fi
-  }
   # Note: The caller should define their own traps if they want,
   # but this trap will ensure cleanup when the bash process exits.
   trap cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
 
   # Wait for HTTP server to be ready
   echo "Waiting for storage-testbench HTTP server to be ready..."
