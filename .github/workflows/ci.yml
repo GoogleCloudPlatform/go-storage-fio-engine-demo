@@ -28,14 +28,6 @@ jobs:
           external-cache: true
           repository-cache: true
 
-      # Pin Python 3.13 until storage-testbench uses packages with binary wheels
-      # for Python 3.14; once those wheels are available, we can upgrade the
-      # Python version.
-      - name: 'Set up Python'
-        uses: 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' # v7
-        with:
-          python-version: '3.13'
-
       - name: 'Build'
         run: 'bazel build //...'
 

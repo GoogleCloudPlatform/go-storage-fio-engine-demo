@@ -10,17 +10,16 @@
 set -euo pipefail
 
 # Parse arguments passed from Bazel
-if [[ $# -lt 6 ]]; then
-  echo "ERROR: Usage: $0 <fio_binary> <ioengine_so> <testbench_helper_sh> <fio_validator_py> <testbench_setup_py> <testbench_run_py>"
+if [[ $# -lt 5 ]]; then
+  echo "ERROR: Usage: $0 <fio_binary> <ioengine_so> <testbench_helper_sh> <fio_validator> <testbench_server_bin>"
   exit 1
 fi
 
 FIO_BINARY="$1"
 IOENGINE_SO="$2"
 TESTBENCH_HELPER_SH="$3"
-FIO_VALIDATOR_PY="$4"
-TESTBENCH_SETUP_PY="$5"
-TESTBENCH_RUN_PY="$6"
+FIO_VALIDATOR="$4"
+TESTBENCH_SERVER_BIN="$5"
 COUNTER=1
 
 # shellcheck disable=SC1090
@@ -44,7 +43,7 @@ run_fio_test() {
   "${test_name?}" "${bucket?}" >"${TEST_TMPDIR?}/fio_out.json"
   
   # Validate output
-  python3 "${FIO_VALIDATOR_PY}" --json-file "${TEST_TMPDIR?}/fio_out.json"
+  "${FIO_VALIDATOR}" --json-file "${TEST_TMPDIR?}/fio_out.json"
 
   echo "Test ${test_name} PASSED and cleaned up."
 }
@@ -223,4 +222,4 @@ execute_tests() {
 }
 
 # Run the testbench and execute our tests
-run_with_testbench "${TESTBENCH_SETUP_PY}" "${TESTBENCH_RUN_PY}" execute_tests
+run_with_testbench "${TESTBENCH_SERVER_BIN}" execute_tests

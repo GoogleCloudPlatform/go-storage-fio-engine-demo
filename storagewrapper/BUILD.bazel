@@ -38,15 +38,11 @@ sh_test(
     args = [
         "$(location :storagewrapper_test)",
         "$(location //:testbench_helper.sh)",
-        "$(location @storage_testbench//:setup.py)",
-        "$(location @storage_testbench//:testbench_run.py)",
+        "$(location @storage_testbench//:server)",
     ],
     data = [
         ":storagewrapper_test",
         "//:testbench_helper.sh",
-        "@storage_testbench//:all_files",
-        "@storage_testbench//:setup.py",
-        "@storage_testbench//:testbench_run.py",
+        "@storage_testbench//:server",
     ],
-    tags = ["local"],
 )
