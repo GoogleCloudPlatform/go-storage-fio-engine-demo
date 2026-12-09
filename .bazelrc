@@ -1,0 +1,4 @@
+# Use shell bootstrap so py_binary targets do not require a system python3.
+common --@rules_python//python/config_settings:bootstrap_impl=script
+# Precompile Python bytecode at build time for faster test startup.
+common --@rules_python//python/config_settings:precompile=enabled

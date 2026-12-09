@@ -8,15 +8,14 @@
 set -euo pipefail
 
 # Parse arguments passed from Bazel
-if [[ $# -lt 4 ]]; then
-  echo "ERROR: Usage: $0 <test_binary> <testbench_helper_sh> <testbench_setup_py> <testbench_run_py>"
+if [[ $# -lt 3 ]]; then
+  echo "ERROR: Usage: $0 <test_binary> <testbench_helper_sh> <testbench_server_bin>"
   exit 1
 fi
 
 TEST_BINARY="$1"
 TESTBENCH_HELPER_SH="$2"
-TESTBENCH_SETUP_PY="$3"
-TESTBENCH_RUN_PY="$4"
+TESTBENCH_SERVER_BIN="$3"
 
 # shellcheck disable=SC1090
 source "${TESTBENCH_HELPER_SH?}"
@@ -34,6 +33,6 @@ execute_go_test() {
 }
 
 # Run the testbench and execute our Go test
-run_with_testbench "${TESTBENCH_SETUP_PY}" "${TESTBENCH_RUN_PY}" execute_go_test
+run_with_testbench "${TESTBENCH_SERVER_BIN}" execute_go_test
 
 echo "Test completed successfully!"
